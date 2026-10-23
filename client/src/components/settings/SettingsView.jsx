@@ -501,38 +501,43 @@ export default function SettingsView({
 
               {/* Interactive Toggles */}
               <div className="flex flex-col gap-space-sm mb-space-md">
-                <div className="flex items-center justify-between p-space-sm bg-surface-container-low rounded-lg">
-                  <span className="font-headline-sm text-body-sm text-on-surface">
+                <div className="flex items-center justify-between gap-3 p-3.5 bg-surface-container-low rounded-xl">
+                  <span className="font-headline-sm text-body-sm text-on-surface leading-snug">
                     Show Budget Alert Banner when spending exceeds 80%
                   </span>
                   <button
                     type="button"
+                    role="switch"
+                    aria-checked={budgetAlert80}
                     onClick={() => setBudgetAlert80((p) => !p)}
-                    className={`w-12 h-6 rounded-full relative p-0.5 transition-colors ${
-                      budgetAlert80 ? "bg-primary-container" : "bg-outline-variant"
+                    className={`w-11 h-6 rounded-full p-0.5 shrink-0 inline-flex items-center transition-colors duration-200 focus:outline-none ${
+                      budgetAlert80 ? "bg-primary-container" : "bg-slate-300"
                     }`}
                   >
-                    <div
-                      className={`w-5 h-5 bg-white rounded-full shadow-md transform transition-transform ${
-                        budgetAlert80 ? "translate-x-6" : "translate-x-0"
+                    <span
+                      className={`w-5 h-5 bg-white rounded-full shadow-md transform transition-transform duration-200 ${
+                        budgetAlert80 ? "translate-x-5" : "translate-x-0"
                       }`}
                     />
                   </button>
                 </div>
-                <div className="flex items-center justify-between p-space-sm bg-surface-container-low rounded-lg">
-                  <span className="font-headline-sm text-body-sm text-on-surface">
+
+                <div className="flex items-center justify-between gap-3 p-3.5 bg-surface-container-low rounded-xl">
+                  <span className="font-headline-sm text-body-sm text-on-surface leading-snug">
                     Send Weekly Financial Summary Digest via Email
                   </span>
                   <button
                     type="button"
+                    role="switch"
+                    aria-checked={weeklyDigest}
                     onClick={() => setWeeklyDigest((p) => !p)}
-                    className={`w-12 h-6 rounded-full relative p-0.5 transition-colors ${
-                      weeklyDigest ? "bg-primary-container" : "bg-outline-variant"
+                    className={`w-11 h-6 rounded-full p-0.5 shrink-0 inline-flex items-center transition-colors duration-200 focus:outline-none ${
+                      weeklyDigest ? "bg-primary-container" : "bg-slate-300"
                     }`}
                   >
-                    <div
-                      className={`w-5 h-5 bg-white rounded-full shadow-md transform transition-transform ${
-                        weeklyDigest ? "translate-x-6" : "translate-x-0"
+                    <span
+                      className={`w-5 h-5 bg-white rounded-full shadow-md transform transition-transform duration-200 ${
+                        weeklyDigest ? "translate-x-5" : "translate-x-0"
                       }`}
                     />
                   </button>

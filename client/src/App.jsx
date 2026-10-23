@@ -73,12 +73,12 @@ export default function App() {
   const formRef = useRef(null);
   const titleInputRef = useRef(null);
 
-  const handleTriggerAdd = () => {
+const handleTriggerAdd = () => {
     resetForm();
     if (activeTab !== "dashboard" && activeTab !== "transactions") {
       setActiveTab("dashboard");
     }
-    if (window.innerWidth < 768) {
+    if (window.innerWidth < 1024) {
       setMobileModalOpen(true);
     } else {
       setTimeout(() => {
@@ -88,9 +88,9 @@ export default function App() {
     }
   };
 
-  const handleEditTransaction = (txn) => {
+const handleEditTransaction = (txn) => {
     prepareEditTransaction(txn);
-    if (window.innerWidth < 768) {
+    if (window.innerWidth < 1024) {
       setMobileModalOpen(true);
     } else {
       formRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
