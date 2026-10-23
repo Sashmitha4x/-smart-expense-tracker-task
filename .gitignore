@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+server/node_modules/
+client/node_modules/
+
+# Environment Variables & Secrets (CRITICAL: Protects MongoDB & JWT Secrets)
+.env
+.env.*
+!.env.example
+server/.env
+client/.env
+
+# Production Build Outputs
+dist/
+build/
+client/dist/
+client/build/
+
+# Logs & Debug
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Editor & OS files
+.vscode/
+!.vscode/extensions.json
+.idea
+.DS_Store
+Thumbs.db
