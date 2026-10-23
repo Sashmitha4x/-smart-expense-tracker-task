@@ -15,10 +15,10 @@ export default function SettingsView({
   onResetDemo,
   onLogout,
 }) {
-  const [name, setName] = useState(user.name);
-  const [email, setEmail] = useState(user.email);
-  const [role, setRole] = useState(user.role || "Full-Stack Intern / Finance Admin");
-  const [phone, setPhone] = useState(user.phone || "+94 77 123 4567");
+  const [name, setName] = useState(user.name || "");
+  const [email, setEmail] = useState(user.email || "");
+  const [role, setRole] = useState(user.role || "Personal Finance Admin");
+  const [phone, setPhone] = useState(user.phone ?? "");
 
   const [currency, setCurrency] = useState(user.currency || "USD");
   const [monthlyBudget, setMonthlyBudget] = useState(user.monthlyBudget ?? 2500);
@@ -28,12 +28,27 @@ export default function SettingsView({
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showCurrentPass, setShowCurrentPass] = useState(false);
   const [showNewPass, setShowNewPass] = useState(false);
+  const [passwordError, setPasswordError] = useState("");
 
   // Confirmation Modal State for Resetting / Clearing Data
   const [showResetConfirmModal, setShowResetConfirmModal] = useState(false);
   const [isResetting, setIsResetting] = useState(false);
 
+  // Keep form fields synced whenever the active user changes
+  useEffect(() => {
+    setName(user.name || "");
+    setEmail(user.email || "");
+    setRole(user.role || "Personal Finance Admin");
+    setPhone(user.phone ?? "");
+    setCurrency(user.currency || "USD");
+    setMonthlyBudget(user.monthlyBudget ?? 2500);
+    setBudgetAlert80(user.budgetAlert80 ?? true);
+    setWeeklyDigest(user.weeklyDigest ?? true);
+  }, [user]);
+
+  // Close confirmation modal on Escape key
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === "Escape" && showResetConfirmModal && !isResetting) {
@@ -46,25 +61,60 @@ export default function SettingsView({
 
   const handleProfileSubmit = (e) => {
     e.preventDefault();
-    onSaveProfile({ name, email, role, phone }, "Profile Identity Updated");
+    onSaveProfile(
+      {
+        name: name.trim(),
+        email: email.trim(),
+        role: role.trim(),
+        phone: phone.trim(),
+      },
+      "Profile Identity Updated"
+    );
   };
 
   const handlePreferencesSubmit = (e) => {
     e.preventDefault();
     onSaveProfile(
-      { currency, monthlyBudget: Number(monthlyBudget), budgetAlert80, weeklyDigest },
+      {
+        currency,
+        monthlyBudget: Number(monthlyBudget),
+        budgetAlert80,
+        weeklyDigest,
+      },
       "Currency & Budget Preferences Saved"
     );
   };
 
+  const hasTypedConfirm = confirmPassword.length > 0;
+  const passwordsMismatch = hasTypedConfirm && newPassword !== confirmPassword;
+  const passwordsMatch =
+    newPassword.length >= 6 && confirmPassword.length >= 6 && newPassword === confirmPassword;
+
   const handlePasswordSubmit = async (e) => {
     e.preventDefault();
-    if (newPassword !== confirmPassword) return;
+    setPasswordError("");
+
+    if (!user?.isDemo && !currentPassword.trim()) {
+      setPasswordError("Please enter your Current Password to authorize this change.");
+      return;
+    }
+
+    if (newPassword.length < 6) {
+      setPasswordError("New password must be at least 6 characters long.");
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      setPasswordError("New Password and Confirm New Password do not match.");
+      return;
+    }
+
     const ok = await onSavePassword(currentPassword, newPassword);
     if (ok) {
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
+      setPasswordError("");
     }
   };
 
@@ -135,7 +185,7 @@ export default function SettingsView({
                   </span>
                 </div>
                 <span className="px-2.5 py-1 rounded-md bg-error-container/70 text-tertiary font-semibold text-xs shrink-0">
-                  {metrics.totalCount} {metrics.totalCount === 1 ? "Record" : "Records"}
+                  {metrics.totalCount} {metrics.totalCount === 1 ? "Record" : "Records"} Affected
                 </span>
               </div>
 
@@ -217,6 +267,11 @@ export default function SettingsView({
                   <p className="font-data-sm text-data-sm text-on-surface-variant truncate">
                     {user.email}
                   </p>
+                  {user.phone && (
+                    <p className="font-data-sm text-[11px] text-primary mt-0.5 truncate">
+                      {user.phone}
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -261,7 +316,7 @@ export default function SettingsView({
 
           {/* RIGHT COLUMN (8 Cols): Stacked Settings Cards */}
           <div className="lg:col-span-8 flex flex-col gap-space-lg">
-            {/* CARD 1: Personal Identity */}
+            {/* CARD 1: Personal Identity & Contact Information */}
             <form
               onSubmit={handleProfileSubmit}
               className="bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant/25 p-space-lg flex flex-col"
@@ -276,7 +331,7 @@ export default function SettingsView({
                       Personal Identity &amp; Contact Information
                     </h3>
                     <p className="font-body-sm text-body-sm text-on-surface-variant">
-                      Update your public ledger author name and notification channels.
+                      Update your public ledger author name and personal contact details.
                     </p>
                   </div>
                 </div>
@@ -286,58 +341,89 @@ export default function SettingsView({
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-space-md mb-space-lg">
+                {/* Full Name */}
                 <div className="flex flex-col gap-1.5">
                   <label className="font-headline-sm text-body-sm text-on-surface">
                     Full Display Name
                   </label>
-                  <input
-                    type="text"
-                    required
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    className="w-full h-10 px-3 bg-surface-container-low rounded-lg outline-none focus:ring-2 focus:ring-primary-container"
-                  />
+                  <div className="relative">
+                    <input
+                      type="text"
+                      required
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Enter your full name"
+                      className="w-full h-10 pl-3 pr-9 bg-surface-container-low focus:bg-surface-container-lowest rounded-lg outline-none focus:ring-2 focus:ring-primary-container transition-all"
+                    />
+                    <span className="material-symbols-outlined text-[18px] text-on-surface-variant absolute right-3 top-2.5 pointer-events-none">
+                      badge
+                    </span>
+                  </div>
                 </div>
+
+                {/* Email Address */}
                 <div className="flex flex-col gap-1.5">
                   <label className="font-headline-sm text-body-sm text-on-surface">
                     Email Address
                   </label>
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full h-10 px-3 bg-surface-container-low rounded-lg outline-none focus:ring-2 focus:ring-primary-container"
-                  />
+                  <div className="relative">
+                    <input
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@example.com"
+                      className="w-full h-10 pl-3 pr-9 bg-surface-container-low focus:bg-surface-container-lowest rounded-lg outline-none focus:ring-2 focus:ring-primary-container transition-all"
+                    />
+                    <span className="material-symbols-outlined text-[18px] text-on-surface-variant absolute right-3 top-2.5 pointer-events-none">
+                      mail
+                    </span>
+                  </div>
                 </div>
+
+                {/* Account Role / Title */}
                 <div className="flex flex-col gap-1.5">
                   <label className="font-headline-sm text-body-sm text-on-surface">
                     Account Role / Title
                   </label>
-                  <input
-                    type="text"
-                    value={role}
-                    onChange={(e) => setRole(e.target.value)}
-                    className="w-full h-10 px-3 bg-surface-container-low rounded-lg outline-none focus:ring-2 focus:ring-primary-container"
-                  />
+                  <div className="relative">
+                    <input
+                      type="text"
+                      value={role}
+                      onChange={(e) => setRole(e.target.value)}
+                      placeholder="e.g., Personal Finance Admin"
+                      className="w-full h-10 pl-3 pr-9 bg-surface-container-low focus:bg-surface-container-lowest rounded-lg outline-none focus:ring-2 focus:ring-primary-container transition-all"
+                    />
+                    <span className="material-symbols-outlined text-[18px] text-on-surface-variant absolute right-3 top-2.5 pointer-events-none">
+                      workspace_premium
+                    </span>
+                  </div>
                 </div>
+
+                {/* Personal Contact Phone */}
                 <div className="flex flex-col gap-1.5">
                   <label className="font-headline-sm text-body-sm text-on-surface">
-                    Contact Phone
+                    Contact Phone Number
                   </label>
-                  <input
-                    type="text"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    className="w-full h-10 px-3 bg-surface-container-low font-data-md rounded-lg outline-none focus:ring-2 focus:ring-primary-container"
-                  />
+                  <div className="relative">
+                    <input
+                      type="tel"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="Add your phone number (e.g. +94 71 234 5678)"
+                      className="w-full h-10 pl-3 pr-9 bg-surface-container-low focus:bg-surface-container-lowest font-data-md rounded-lg outline-none focus:ring-2 focus:ring-primary-container transition-all placeholder:font-body-sm"
+                    />
+                    <span className="material-symbols-outlined text-[18px] text-on-surface-variant absolute right-3 top-2.5 pointer-events-none">
+                      phone_iphone
+                    </span>
+                  </div>
                 </div>
               </div>
 
               <div className="flex justify-end pt-space-md bg-surface-container-low -mx-space-lg -mb-space-lg px-space-lg py-space-md rounded-b-xl">
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-2 px-space-md py-2 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-headline-sm text-body-sm shadow-sm"
+                  className="inline-flex items-center gap-2 px-space-md py-2 rounded-lg bg-primary-container hover:bg-primary active:scale-[0.98] text-on-primary font-headline-sm text-body-sm shadow-sm transition-all"
                 >
                   <span className="material-symbols-outlined text-[18px]">check</span>
                   <span>Save Profile Changes</span>
@@ -409,7 +495,7 @@ export default function SettingsView({
                   type="number"
                   value={monthlyBudget}
                   onChange={(e) => setMonthlyBudget(e.target.value)}
-                  className="w-full md:w-48 h-11 px-3 bg-surface-container-lowest text-on-surface font-data-lg text-data-lg font-semibold rounded-lg text-right"
+                  className="w-full md:w-48 h-11 px-3 bg-surface-container-lowest text-on-surface font-data-lg text-data-lg font-semibold rounded-lg text-right outline-none focus:ring-2 focus:ring-primary-container"
                 />
               </div>
 
@@ -456,7 +542,7 @@ export default function SettingsView({
               <div className="flex justify-end pt-space-md bg-surface-container-low -mx-space-lg -mb-space-lg px-space-lg py-space-md rounded-b-xl">
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-2 px-space-md py-2 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-headline-sm text-body-sm shadow-sm"
+                  className="inline-flex items-center gap-2 px-space-md py-2 rounded-lg bg-primary-container hover:bg-primary active:scale-[0.98] text-on-primary font-headline-sm text-body-sm shadow-sm transition-all"
                 >
                   <span className="material-symbols-outlined text-[18px]">save</span>
                   <span>Save Preferences</span>
@@ -464,7 +550,7 @@ export default function SettingsView({
               </div>
             </form>
 
-            {/* CARD 3: Security & Password Change */}
+            {/* CARD 3: Security & Password Change (With Live Validation) */}
             <form
               onSubmit={handlePasswordSubmit}
               className="bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant/25 p-space-lg flex flex-col"
@@ -483,19 +569,45 @@ export default function SettingsView({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-space-md mb-space-md">
+              {/* Submit Error Alert Box */}
+              {passwordError && (
+                <div className="mb-4 p-3 rounded-xl bg-[#fff1f2] border border-[#fecdd3] text-tertiary flex items-center gap-2.5 text-body-sm animate-dropdown">
+                  <span className="material-symbols-outlined text-[18px] shrink-0">error</span>
+                  <span className="font-medium">{passwordError}</span>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-space-md mb-space-md items-start">
+                {/* Current Password */}
                 <div>
                   <label className="font-headline-sm text-body-sm text-on-surface block mb-1">
                     Current Password
                   </label>
-                  <input
-                    type="password"
-                    value={currentPassword}
-                    onChange={(e) => setCurrentPassword(e.target.value)}
-                    placeholder="••••••••"
-                    className="w-full h-10 px-3 bg-surface-container-low rounded-lg font-data-md"
-                  />
+                  <div className="relative">
+                    <input
+                      type={showCurrentPass ? "text" : "password"}
+                      value={currentPassword}
+                      onChange={(e) => {
+                        setCurrentPassword(e.target.value);
+                        setPasswordError("");
+                      }}
+                      placeholder="••••••••"
+                      className="w-full h-10 pl-3 pr-9 bg-surface-container-low focus:bg-surface-container-lowest rounded-lg font-data-md outline-none focus:ring-2 focus:ring-primary-container"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowCurrentPass((p) => !p)}
+                      className="absolute right-2.5 top-2.5 text-on-surface-variant hover:text-on-surface"
+                      title={showCurrentPass ? "Hide password" : "Show password"}
+                    >
+                      <span className="material-symbols-outlined text-[18px]">
+                        {showCurrentPass ? "visibility_off" : "visibility"}
+                      </span>
+                    </button>
+                  </div>
                 </div>
+
+                {/* New Secure Password */}
                 <div>
                   <label className="font-headline-sm text-body-sm text-on-surface block mb-1">
                     New Secure Password
@@ -506,40 +618,87 @@ export default function SettingsView({
                       required
                       minLength={6}
                       value={newPassword}
-                      onChange={(e) => setNewPassword(e.target.value)}
+                      onChange={(e) => {
+                        setNewPassword(e.target.value);
+                        setPasswordError("");
+                      }}
                       placeholder="Min. 6 characters"
-                      className="w-full h-10 px-3 pr-9 bg-surface-container-low rounded-lg font-data-md"
+                      className="w-full h-10 pl-3 pr-9 bg-surface-container-low focus:bg-surface-container-lowest rounded-lg font-data-md outline-none focus:ring-2 focus:ring-primary-container"
                     />
                     <button
                       type="button"
                       onClick={() => setShowNewPass((p) => !p)}
-                      className="absolute right-2.5 top-2.5 text-on-surface-variant"
+                      className="absolute right-2.5 top-2.5 text-on-surface-variant hover:text-on-surface"
+                      title={showNewPass ? "Hide password" : "Show password"}
                     >
                       <span className="material-symbols-outlined text-[18px]">
                         {showNewPass ? "visibility_off" : "visibility"}
                       </span>
                     </button>
                   </div>
+                  {newPassword.length > 0 && newPassword.length < 6 && (
+                    <span className="text-[11px] text-amber-600 font-medium mt-1 flex items-center gap-1">
+                      <span className="material-symbols-outlined text-[13px]">info</span>
+                      Minimum 6 characters required
+                    </span>
+                  )}
                 </div>
+
+                {/* Confirm New Password with Live Match / Mismatch Indicator */}
                 <div>
                   <label className="font-headline-sm text-body-sm text-on-surface block mb-1">
                     Confirm New Password
                   </label>
-                  <input
-                    type="password"
-                    required
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="Match new password"
-                    className="w-full h-10 px-3 bg-surface-container-low rounded-lg font-data-md"
-                  />
+                  <div className="relative">
+                    <input
+                      type={showNewPass ? "text" : "password"}
+                      required
+                      value={confirmPassword}
+                      onChange={(e) => {
+                        setConfirmPassword(e.target.value);
+                        setPasswordError("");
+                      }}
+                      placeholder="Match new password"
+                      className={`w-full h-10 pl-3 pr-9 bg-surface-container-low focus:bg-surface-container-lowest rounded-lg font-data-md outline-none transition-all ${
+                        passwordsMismatch
+                          ? "ring-2 ring-tertiary/60 bg-[#fff1f2]/50"
+                          : passwordsMatch
+                          ? "ring-2 ring-secondary/50"
+                          : "focus:ring-2 focus:ring-primary-container"
+                      }`}
+                    />
+                    {passwordsMatch && (
+                      <span className="material-symbols-outlined text-[18px] text-secondary absolute right-2.5 top-2.5">
+                        check_circle
+                      </span>
+                    )}
+                    {passwordsMismatch && (
+                      <span className="material-symbols-outlined text-[18px] text-tertiary absolute right-2.5 top-2.5">
+                        error
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Live Mismatch / Match Helper Message */}
+                  {passwordsMismatch && (
+                    <span className="font-body-sm text-tertiary text-[11px] font-medium mt-1 flex items-center gap-1">
+                      <span className="material-symbols-outlined text-[13px]">cancel</span>
+                      Passwords do not match
+                    </span>
+                  )}
+                  {passwordsMatch && (
+                    <span className="font-body-sm text-secondary text-[11px] font-medium mt-1 flex items-center gap-1">
+                      <span className="material-symbols-outlined text-[13px]">check_circle</span>
+                      Passphrases match perfectly
+                    </span>
+                  )}
                 </div>
               </div>
 
               <div className="flex justify-end pt-space-md bg-surface-container-low -mx-space-lg -mb-space-lg px-space-lg py-space-md rounded-b-xl">
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-2 px-space-md py-2 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-headline-sm text-body-sm shadow-sm"
+                  className="inline-flex items-center gap-2 px-space-md py-2 rounded-lg bg-primary-container hover:bg-primary active:scale-[0.98] text-on-primary font-headline-sm text-body-sm shadow-sm transition-all"
                 >
                   <span className="material-symbols-outlined text-[18px]">lock_reset</span>
                   <span>Update Password</span>
@@ -617,7 +776,7 @@ export default function SettingsView({
                 <button
                   type="button"
                   onClick={onLogout}
-                  className="px-4 py-2 rounded-lg bg-tertiary hover:bg-tertiary-container text-on-tertiary font-headline-sm text-body-sm shadow-sm flex items-center gap-1.5"
+                  className="px-4 py-2 rounded-lg bg-tertiary hover:bg-tertiary-container active:scale-[0.98] text-on-tertiary font-headline-sm text-body-sm shadow-sm flex items-center gap-1.5 transition-all"
                 >
                   <span className="material-symbols-outlined text-[18px]">power_settings_new</span>
                   <span>Sign Out of Account</span>

@@ -18,6 +18,7 @@ export default function AuthView({
   const [showPass, setShowPass] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [currency, setCurrency] = useState("USD");
   const [submitting, setSubmitting] = useState(false);
@@ -25,7 +26,7 @@ export default function AuthView({
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitting(true);
-    await onSubmitAuth(mode, { name, email, password, currency });
+    await onSubmitAuth(mode, { name, email, phone, password, currency });
     setSubmitting(false);
   };
 
@@ -64,10 +65,9 @@ export default function AuthView({
 
       <main className="flex-1 flex w-full">
         <div className="w-full max-w-7xl mx-auto flex flex-col-reverse md:flex-row min-h-[calc(100vh-60px)] md:min-h-screen items-stretch">
-          {/* BRANDING & TELEMETRY PANEL (Visible on BOTH Mobile and Desktop!) */}
-          <section className="flex w-full md:w-[46%] flex-col justify-between p-6 sm:p-10 lg:p-14 relative overflow-hidden bg-gradient-to-br from-white via-blue-50/30 to-slate-50 border-t md:border-t-0 md:border-r border-slate-200 bg-grid-pattern">
+          {/* BRANDING & TELEMETRY PANEL */}
+          <section className="flex w-full md:w-[46%] flex-col justify-between p-6 sm:p-10 lg:p-14 relative overflow-hidden bg-gradient-to-br from-white via-blue-50/30 to-slate-50 border-t md:border-t-0 md:border-r border-slate-200 bg-grid-pattern animate-fade-up">
             <div className="relative z-10">
-              {/* Desktop Brand Logo */}
               <div className="hidden md:flex items-center gap-3.5 mb-8">
                 <div className="w-11 h-11 rounded-xl bg-primary-container flex items-center justify-center text-white font-extrabold text-xl shadow-md">
                   A
@@ -85,7 +85,6 @@ export default function AuthView({
                 </div>
               </div>
 
-              {/* Hero Headline & Subtitle */}
               <div className="mt-2 md:mt-8 max-w-md">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100/70 border border-blue-200 text-primary text-xs font-semibold mb-4">
                   <span className="material-symbols-outlined text-[16px]">verified_user</span>
@@ -101,9 +100,8 @@ export default function AuthView({
               </div>
             </div>
 
-            {/* 3 Feature Badges (Visible on Mobile & Desktop) */}
             <div className="relative z-10 my-6 md:my-10 space-y-3.5 max-w-md">
-              <div className="p-3.5 rounded-xl bg-white/95 border border-slate-200/80 shadow-sm flex items-center gap-3.5">
+              <div className="p-3.5 rounded-xl bg-white/95 border border-slate-200/80 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all flex items-center gap-3.5">
                 <div className="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-100">
                   <span className="material-symbols-outlined text-[20px]">database</span>
                 </div>
@@ -122,7 +120,7 @@ export default function AuthView({
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-white/95 border border-slate-200/80 shadow-sm flex items-center gap-3.5">
+              <div className="p-3.5 rounded-xl bg-white/95 border border-slate-200/80 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all flex items-center gap-3.5">
                 <div className="w-10 h-10 rounded-lg bg-blue-50 text-primary-container flex items-center justify-center shrink-0 border border-blue-100">
                   <span className="material-symbols-outlined text-[20px]">
                     enhanced_encryption
@@ -143,7 +141,7 @@ export default function AuthView({
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-white/95 border border-slate-200/80 shadow-sm flex items-center gap-3.5">
+              <div className="p-3.5 rounded-xl bg-white/95 border border-slate-200/80 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all flex items-center gap-3.5">
                 <div className="w-10 h-10 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center shrink-0 border border-purple-100">
                   <span className="material-symbols-outlined text-[20px]">monitoring</span>
                 </div>
@@ -170,7 +168,7 @@ export default function AuthView({
           </section>
 
           {/* RIGHT PANEL: Authentication Form Card */}
-          <section className="w-full md:w-[54%] flex flex-col justify-center items-center p-4 sm:p-6 lg:p-12">
+          <section className="w-full md:w-[54%] flex flex-col justify-center items-center p-4 sm:p-6 lg:p-12 animate-fade-up">
             <div className="w-full max-w-[480px]">
               <div className="bg-white rounded-2xl border border-slate-200 shadow-xl shadow-slate-200/50 p-6 sm:p-8">
                 {/* Segmented Tab Switcher */}
@@ -214,24 +212,45 @@ export default function AuthView({
                   </p>
                 </div>
 
-                <form onSubmit={handleSubmit} className="space-y-4">
+                {/* Form elevated with relative z-30 so dropdowns always render on top of footer dividers */}
+                <form onSubmit={handleSubmit} className="space-y-4 relative z-30">
                   {mode === "register" && (
-                    <div className="space-y-1.5">
-                      <label className="block text-xs font-semibold text-slate-700">
-                        Full Display Name
-                      </label>
-                      <div className="relative">
-                        <span className="material-symbols-outlined text-[19px] text-slate-400 absolute left-3.5 top-2.5">
-                          badge
-                        </span>
-                        <input
-                          type="text"
-                          required
-                          value={name}
-                          onChange={(e) => setName(e.target.value)}
-                          placeholder="e.g. Sashmitha Nethranjana"
-                          className="block w-full pl-10 pr-3.5 py-2.5 text-sm bg-slate-50/50 focus:bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-container"
-                        />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                      <div className="space-y-1.5">
+                        <label className="block text-xs font-semibold text-slate-700">
+                          Full Display Name
+                        </label>
+                        <div className="relative">
+                          <span className="material-symbols-outlined text-[18px] text-slate-400 absolute left-3 top-2.5">
+                            badge
+                          </span>
+                          <input
+                            type="text"
+                            required
+                            value={name}
+                            onChange={(e) => setName(e.target.value)}
+                            placeholder="Your Full Name"
+                            className="block w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50/50 focus:bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-container transition-all"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label className="block text-xs font-semibold text-slate-700">
+                          Contact Phone (Optional)
+                        </label>
+                        <div className="relative">
+                          <span className="material-symbols-outlined text-[18px] text-slate-400 absolute left-3 top-2.5">
+                            phone_iphone
+                          </span>
+                          <input
+                            type="tel"
+                            value={phone}
+                            onChange={(e) => setPhone(e.target.value)}
+                            placeholder="e.g. +94 71 234 5678"
+                            className="block w-full pl-9 pr-3 py-2.5 text-sm font-data-sm bg-slate-50/50 focus:bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-container transition-all"
+                          />
+                        </div>
                       </div>
                     </div>
                   )}
@@ -255,7 +274,7 @@ export default function AuthView({
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="you@example.com"
-                        className="block w-full pl-10 pr-3.5 py-2.5 text-sm bg-slate-50/50 focus:bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-container"
+                        className="block w-full pl-10 pr-3.5 py-2.5 text-sm bg-slate-50/50 focus:bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-container transition-all"
                       />
                     </div>
                   </div>
@@ -275,12 +294,13 @@ export default function AuthView({
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="Minimum 6 characters"
-                        className="block w-full pl-10 pr-11 py-2.5 text-sm font-data-md bg-slate-50/50 focus:bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-container"
+                        className="block w-full pl-10 pr-11 py-2.5 text-sm font-data-md bg-slate-50/50 focus:bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-container transition-all"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPass((p) => !p)}
                         className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600"
+                        title={showPass ? "Hide password" : "Show password"}
                       >
                         <span className="material-symbols-outlined text-[19px]">
                           {showPass ? "visibility_off" : "visibility"}
@@ -290,7 +310,7 @@ export default function AuthView({
                   </div>
 
                   {mode === "register" && (
-                    <div>
+                    <div className="relative z-40">
                       <CustomSelect
                         label="Preferred Default Currency"
                         value={currency}
@@ -304,7 +324,7 @@ export default function AuthView({
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="w-full mt-2 py-3 px-4 rounded-xl bg-primary-container hover:bg-primary text-white font-semibold text-sm shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-60"
+                    className="w-full mt-2 py-3 px-4 rounded-xl bg-primary-container hover:bg-primary active:scale-[0.99] text-white font-semibold text-sm shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-60"
                   >
                     <span>
                       {submitting
@@ -317,8 +337,8 @@ export default function AuthView({
                   </button>
                 </form>
 
-                {/* Evaluator Quick-Access Divider */}
-                <div className="relative my-6">
+                {/* Evaluator Quick-Access Divider (z-0 so it stays behind open dropdowns) */}
+                <div className="relative z-0 my-6">
                   <div className="absolute inset-0 flex items-center">
                     <div className="w-full border-t border-slate-200"></div>
                   </div>
@@ -333,7 +353,7 @@ export default function AuthView({
                 <button
                   type="button"
                   onClick={onDemoLogin}
-                  className="w-full py-3 px-4 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-bold shadow-sm transition-all flex items-center justify-between group"
+                  className="relative z-0 w-full py-3 px-4 rounded-xl bg-emerald-50 hover:bg-emerald-100 active:scale-[0.99] border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-bold shadow-sm transition-all flex items-center justify-between group"
                 >
                   <div className="flex items-center gap-2.5">
                     <div className="w-7 h-7 rounded-lg bg-emerald-500 text-white flex items-center justify-center shrink-0">

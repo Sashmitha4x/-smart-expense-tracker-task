@@ -7,7 +7,7 @@ const formatUserResponse = (user) => ({
   email: user.email,
   isDemo: Boolean(user.isDemo),
   role: user.role || "Personal Finance Admin",
-  phone: user.phone || "+94 77 123 4567",
+  phone: user.phone ?? "",
   currency: user.currency || "USD",
   monthlyBudget: user.monthlyBudget ?? 2500,
   budgetAlert80: user.budgetAlert80 ?? true,
@@ -16,7 +16,7 @@ const formatUserResponse = (user) => ({
 
 export const registerUser = async (req, res, next) => {
   try {
-    const { name, email, password, currency } = req.body;
+    const { name, email, password, phone, currency } = req.body;
     if (!name || !email || !password) {
       return res
         .status(400)
@@ -41,6 +41,7 @@ export const registerUser = async (req, res, next) => {
       name: name.trim(),
       email: cleanEmail,
       password,
+      phone: phone ? phone.trim() : "",
       isDemo: false,
       currency: currency || "USD",
     });
@@ -121,10 +122,10 @@ export const updateProfile = async (req, res, next) => {
       req.body;
     const user = await User.findById(req.user._id);
 
-    if (name) user.name = name;
-    if (email) user.email = email.toLowerCase().trim();
-    if (role !== undefined) user.role = role;
-    if (phone !== undefined) user.phone = phone;
+    if (name !== undefined) user.name = name.trim();
+    if (email !== undefined) user.email = email.toLowerCase().trim();
+    if (role !== undefined) user.role = role.trim();
+    if (phone !== undefined) user.phone = phone.trim();
     if (currency) user.currency = currency;
     if (monthlyBudget !== undefined) user.monthlyBudget = Number(monthlyBudget);
     if (budgetAlert80 !== undefined) user.budgetAlert80 = Boolean(budgetAlert80);

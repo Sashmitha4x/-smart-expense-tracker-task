@@ -34,7 +34,7 @@ const userSchema = new mongoose.Schema(
     },
     phone: {
       type: String,
-      default: "+94 77 123 4567",
+      default: "",
       trim: true,
     },
     currency: {
@@ -59,7 +59,6 @@ const userSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// Mongoose 8 async pre-save hook (no `next` callback needed)
 userSchema.pre("save", async function () {
   if (!this.isModified("password")) return;
   const salt = await bcrypt.genSalt(12);
